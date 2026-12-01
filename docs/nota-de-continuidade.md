@@ -1,5 +1,13 @@
 > **Estrutura atual (dez/2026):** o site foi dividido em páginas HTML separadas, com CSS, JS, fontes, imagens e vídeo em `assets/` (veja o README). As referências abaixo a "arquivo único", "bloco do HTML" ou links `#escritorios` e `#solucao-<id>` são da fase anterior. Hoje, esses links são `escritorios.html` e `solucao-<id>.html`, e o conteúdo das páginas de solução está escrito direto em cada arquivo.
 
+> **Mudanças de dez/2026:**
+> - a seção "O modelo" saiu da página principal, junto com o fluxo e as três formas de contratar;
+> - o bloco "até 75%" virou o 4º destaque do carrossel;
+> - no celular, o carrossel desliza para o lado, com setas e abas embaixo;
+> - a seção "Papéis bem definidos" saiu da página de escritórios;
+> - o bloco problema → saída das páginas de solução ganhou animação;
+> - foi criada a página `parceiros.html`.
+
 # Site TERREX: nota de continuidade (v3, 30/11/2026)
 
 Use esta nota junto com o arquivo `terrex-site.html` ao continuar o trabalho em outra conta. Se possível, suba também os arquivos do projeto (contexto geral, atualização de 09/11 e insights das reuniões).

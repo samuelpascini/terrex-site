@@ -8,8 +8,9 @@ Site estático: HTML, CSS e JavaScript puros, sem dependências nem etapa de bui
 
 | Arquivo | Conteúdo |
 |---|---|
-| `index.html` | Página principal: carrossel, vídeo, soluções, como funciona, modelo, atendimento, parceiros, dúvidas e contato |
+| `index.html` | Página principal: carrossel (4 destaques, incluindo o "até 75%"), vídeo, soluções, como funciona, atendimento, chamadas para escritórios e parceiros, dúvidas e contato |
 | `escritorios.html` | Página para escritórios de advocacia |
+| `parceiros.html` | Página para parceiros: loteadores, proprietários, consultorias e estruturadores |
 | `solucao-credito.html` | Crédito empresarial |
 | `solucao-expansao.html` | Expansão e investimentos |
 | `solucao-aquisicoes.html` | Aquisições e M&A |

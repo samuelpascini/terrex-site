@@ -50,7 +50,7 @@ const CONFIG = {
   const revela = new IntersectionObserver(entradas => entradas.forEach(en => {
     if(en.isIntersecting){ en.target.classList.add("visivel"); revela.unobserve(en.target); }
   }), {threshold:.2, rootMargin:"0px 0px -6% 0px"});
-  $$("[data-revela], .anima:not(.iso-icone), .iso-colunas, .linha-tempo, .jornada").forEach(el => revela.observe(el));
+  $$("[data-revela], .anima:not(.iso-icone), .iso-colunas, .linha-tempo, .jornada, .sol-ps").forEach(el => revela.observe(el));
   // Ícones das soluções e das áreas: o do painel aberto se desenha quando aparece
   $$(".area .anima, .sol-figura .anima").forEach(el => revela.observe(el));
 
@@ -182,7 +182,8 @@ const CONFIG = {
       opcoes: [["Sim, é urgente","fimAdv"],["Sim, nas próximas semanas","fimAdv"],["Não há prazo definido","fimAdv"]], guarda: "Prazo" },
     parceiro: { falas: ["Que bom. A TERREX também trabalha com ativos de terceiros.", "Que tipo de imóvel você tem?"],
       opcoes: [["Terrenos ou lotes","parceiroLocal"],["Unidades em estoque","parceiroLocal"],["Outro tipo de imóvel","parceiroLocal"]], guarda: "Tipo de imóvel" },
-    parceiroLocal: { falas: ["E onde eles ficam?"], opcoes: [["São Paulo","fim"],["Rio de Janeiro","fim"],["Outro estado","fim"]], guarda: "Localização" },
+    parceiroLocal: { falas: ["E onde eles ficam?"], opcoes: [["São Paulo","fimParc"],["Rio de Janeiro","fimParc"],["Outro estado","fimParc"]], guarda: "Localização" },
+    fimParc: { falas: ["Obrigado. Levo este resumo para o WhatsApp, e um especialista conversa com você sobre as condições.", "Se preferir, a área para parceiros explica como funciona."], whatsapp: true, linkParc: true, seguir: "posFim" },
     fim: { falas: ["Obrigado. Pelo que você contou, vale a conversa com um especialista.", "Levo este resumo para o WhatsApp, e você continua de onde parou."], whatsapp: true, seguir: "posFim" },
     fimAdv: { falas: ["Obrigado. Levo este resumo para o WhatsApp, e um especialista continua com você.", "Se preferir, a área para escritórios explica como funciona a parceria."], whatsapp: true, linkEsc: true, seguir: "posFim" },
 
@@ -269,6 +270,7 @@ const CONFIG = {
     fila = fila.then(async () => {
       for(const f of atual.falas) await falar(f);
       if(atual.whatsapp) botaoWhatsApp();
+      if(atual.linkParc){ const a = document.createElement("a"); a.className = "botao botao--contorno"; a.href = "parceiros.html"; a.textContent = "Ver a área para parceiros"; a.addEventListener("click", fechar); conversa.appendChild(a); rolarFim(); }
       if(atual.linkEsc){ const a = document.createElement("a"); a.className = "botao botao--contorno"; a.href = "escritorios.html"; a.textContent = "Ver a área para escritórios"; a.addEventListener("click", fechar); conversa.appendChild(a); rolarFim(); }
       if(atual.opcoes){
         const g = document.createElement("div"); g.className = "opcoes";

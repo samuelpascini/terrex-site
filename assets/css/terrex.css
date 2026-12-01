@@ -963,6 +963,84 @@ body{font-family:var(--fonte)}
 .sol-problema{background:var(--areia)}
 @media (max-width:980px){ .sol-ex-topo{grid-template-columns:1fr} }
 
+
+/* ==========================================================================
+   CARROSSEL · slide 4 (até 75%) e navegação no celular
+   ========================================================================== */
+.slide--4{background:radial-gradient(110% 90% at 85% 30%, color-mix(in srgb, var(--grafite) 88%, white) 0%, var(--grafite) 55%, var(--grafite-2) 100%)}
+.slide--4 .valor{margin:0;padding:0;background:transparent;border-radius:0;align-items:center}
+.slide--4 .valor-num{font-size:clamp(3.8rem,min(9vw,14vh),7.8rem)}
+.slide--4 .valor-sub{margin-top:clamp(12px,2.2vh,22px)}
+.slide--4 .valor .valor-txt{margin-top:clamp(10px,1.8vh,16px)}
+.slide--4 .valor .valor-nota{margin-top:clamp(12px,2.2vh,22px);padding-top:clamp(10px,1.6vh,16px)}
+.slide--4 .valor-visual{gap:clamp(14px,2.4vh,30px)}
+.slide--4 .valor-visual .iso-colunas{max-height:clamp(150px,30vh,280px);width:auto}
+.carrossel-dica{display:none}
+@media (max-width:760px){
+  /* rolagem lateral nativa: cada destaque ocupa a largura da tela e "encaixa" ao soltar */
+  .slides{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .slides::-webkit-scrollbar{display:none}
+  .slide{flex:0 0 100%;width:100%;grid-area:auto;scroll-snap-align:start;scroll-snap-stop:always;opacity:1 !important;visibility:visible !important;transition:none}
+  .slide .entra{opacity:1;transform:none}
+  .slide--4 .valor{grid-template-columns:1fr}
+  .slide--4 .valor-visual{justify-items:start}
+  .slide--4 .valor-visual .iso-colunas{display:none}
+  /* controles: seta, abas e seta, com área de toque de 44 px */
+  .carrossel-nav{width:calc(100% - 2*var(--borda));flex-wrap:wrap;justify-content:space-between;gap:10px 12px}
+  .carrossel-setas{display:contents}
+  .carrossel-setas .carrossel-seta{display:grid;width:44px;height:44px}
+  .carrossel-setas .carrossel-seta[data-dir="-1"]{order:1}
+  .carrossel-abas{order:2;flex:1;justify-content:center;gap:10px}
+  .carrossel-setas .carrossel-seta[data-dir="1"]{order:3}
+  .carrossel-aba{width:40px;min-height:44px;justify-content:center}
+  .carrossel-dica{order:0;flex-basis:100%;display:flex;align-items:center;justify-content:center;gap:6px;margin:0;font-size:.8rem;font-weight:600;color:color-mix(in srgb, var(--linho) 80%, transparent);transition:opacity .4s}
+  .carrossel-dica svg{width:15px;height:15px;animation:dica 1.6s ease-in-out infinite}
+  .tocou .carrossel-dica{opacity:0}
+  .slide > .miolo,.slide--1 > .miolo{padding-bottom:calc(var(--faixa-flutuante) + 110px)}
+}
+@keyframes dica{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+
+/* ==========================================================================
+   PÁGINAS DE SOLUÇÃO · problema → saída animado
+   O problema entra pela esquerda e "trava"; a seta gira e passa a pulsar;
+   a saída entra pela direita, ganha a faixa verde e o selo de confirmação.
+   ========================================================================== */
+.sol-ps{position:relative}
+.sol-ps::before{content:"";position:absolute;left:calc(50% - 78px);right:calc(50% - 78px);top:50%;height:2px;background:repeating-linear-gradient(90deg,var(--verde) 0 6px,transparent 6px 14px);background-size:14px 2px;opacity:0;transition:opacity .6s .5s;animation:fluxo-ps 1s linear infinite}
+.sol-ps.visivel::before{opacity:.45}
+@keyframes fluxo-ps{to{background-position-x:14px}}
+.sol-ps .sol-ps-bloco{position:relative;z-index:1;background:color-mix(in srgb, var(--grafite) 6%, var(--areia));opacity:0;transform:translateX(-48px);transition:opacity .8s ease,transform .9s cubic-bezier(.2,.75,.2,1)}
+.sol-ps .sol-ps-bloco--saida{background:var(--areia-clara);transform:translateX(48px);transition-delay:.85s;overflow:hidden}
+.sol-ps.visivel .sol-ps-bloco{opacity:1;transform:none}
+.sol-ps-rot{display:flex;align-items:center;gap:8px}
+.sol-ps-rot svg{width:18px;height:18px;flex:none}
+.sol-ps.visivel .sol-ps-bloco:not(.sol-ps-bloco--saida) .sol-ps-rot svg{animation:trava .6s ease .9s}
+@keyframes trava{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(5deg)}}
+.sol-ps .sol-ps-seta{position:relative;z-index:1;opacity:0;transform:scale(.3) rotate(-120deg);transition:opacity .5s ease .5s,transform .7s cubic-bezier(.3,1.5,.5,1) .5s}
+.sol-ps.visivel .sol-ps-seta{opacity:1;transform:none}
+.sol-ps-seta::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--verde);opacity:0}
+.sol-ps.visivel .sol-ps-seta::after{animation:pulso-ps 2.2s ease-out infinite 1.4s}
+@keyframes pulso-ps{0%{transform:scale(1);opacity:.6}100%{transform:scale(1.7);opacity:0}}
+.sol-ps.visivel .sol-ps-seta svg{animation:empurra 1.6s ease-in-out infinite 1.4s}
+@keyframes empurra{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+/* faixa verde que percorre o topo da saída */
+.sol-ps-bloco--saida::before{content:"";position:absolute;left:0;top:0;height:4px;width:100%;background:var(--verde);transform:scaleX(0);transform-origin:left;transition:transform 1s cubic-bezier(.45,0,.2,1) 1.6s}
+.sol-ps.visivel .sol-ps-bloco--saida::before{transform:scaleX(1)}
+.sol-ps-selo{position:absolute;top:18px;right:18px;width:38px;height:38px;border-radius:50%;background:var(--verde);color:var(--branco);display:grid;place-items:center;transform:scale(0);transition:transform .5s cubic-bezier(.3,1.7,.5,1) 2.3s;box-shadow:0 10px 22px -10px var(--verde)}
+.sol-ps-selo svg{width:20px;height:20px}
+.sol-ps.visivel .sol-ps-selo{transform:scale(1)}
+/* o texto da saída "acende" depois que o bloco chega */
+.sol-ps-bloco--saida .sol-ps-texto{transition:color 1s ease 1.6s}
+.sol-ps .sol-ps-bloco--saida .sol-ps-texto{color:var(--texto-suave)}
+.sol-ps.visivel .sol-ps-bloco--saida .sol-ps-texto{color:var(--grafite)}
+@media (max-width:980px){
+  .sol-ps::before{left:calc(50% - 1px);right:auto;top:8%;bottom:8%;width:2px;height:auto;background:repeating-linear-gradient(180deg,var(--verde) 0 6px,transparent 6px 14px);background-size:2px 14px;animation:fluxo-ps-v 1s linear infinite}
+  .sol-ps .sol-ps-bloco{transform:translateY(32px)}
+  .sol-ps .sol-ps-bloco--saida{transform:translateY(32px)}
+  .sol-ps.visivel .sol-ps-seta{transform:rotate(90deg)}
+}
+@keyframes fluxo-ps-v{to{background-position-y:14px}}
+
 /* Movimento reduzido: tudo aparece no estado final */
 @media (prefers-reduced-motion: reduce){
   html{scroll-behavior:auto}
@@ -982,6 +1060,9 @@ body{font-family:var(--fonte)}
   .jornada-ponta--fim .jornada-marca{transform:none !important}
   .jornada-pulso{display:none}
   .slide .entra{opacity:1 !important;transform:none !important}
+  .sol-ps .sol-ps-bloco,.sol-ps .sol-ps-seta{opacity:1 !important;transform:none !important}
+  .sol-ps-selo,.sol-ps-bloco--saida::before{transform:none !important}
+  .sol-ps::before{animation:none !important}
   #solucoes .painel{animation:none !important}
   .entrou .sol-entra{animation:none !important}
   .comp-barra i{transform:none !important}
