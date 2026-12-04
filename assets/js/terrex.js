@@ -15,7 +15,6 @@ const CONFIG = {
   const $ = (s, r=document) => r.querySelector(s);
   const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
   const menosMovimento = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const comportamento = menosMovimento ? "auto" : "smooth";
   const limitar = v => Math.max(0, Math.min(1, v));
 
   /* ---------- Contato ---------- */
@@ -31,6 +30,37 @@ const CONFIG = {
     const aberto = menu.classList.toggle("aberto");
     menuBotao.setAttribute("aria-expanded", aberto); menuBotao.setAttribute("aria-label", aberto ? "Fechar menu" : "Abrir menu");
   });
+  // Rolagem própria, com aceleração e desaceleração suaves. A rolagem nativa do navegador
+  // tem duração quase fixa, então em distâncias longas ela "voa" até a seção.
+  // A duração cresce com a distância (de 0,7 s a 1,6 s) e qualquer gesto do usuário interrompe.
+  let quadroRolagem = 0;
+  const suavizar = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+  function destinoDe(alvo){
+    const folga = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    const maximo = document.documentElement.scrollHeight - innerHeight;
+    return Math.max(0, Math.min(maximo, alvo.getBoundingClientRect().top + scrollY - folga));
+  }
+  function pararRolagem(){
+    cancelAnimationFrame(quadroRolagem); quadroRolagem = 0;
+    ["wheel", "touchstart", "keydown", "mousedown"].forEach(ev => removeEventListener(ev, pararRolagem));
+  }
+  function rolarAte(alvo){
+    pararRolagem();
+    if(menosMovimento){ scrollTo(0, destinoDe(alvo)); return; }
+    const inicio = scrollY, distancia = Math.abs(destinoDe(alvo) - inicio);
+    if(distancia < 2) return;
+    const duracao = Math.min(1600, Math.max(700, 450 + Math.sqrt(distancia) * 17));
+    const t0 = performance.now();
+    ["wheel", "touchstart", "keydown", "mousedown"].forEach(ev => addEventListener(ev, pararRolagem, {passive:true}));
+    const passo = agora => {
+      const t = Math.min(1, (agora - t0) / duracao);
+      // o destino é recalculado a cada quadro: se algo acima mudar de altura, a rolagem acompanha
+      scrollTo(0, inicio + (destinoDe(alvo) - inicio) * suavizar(t));
+      if(t < 1) quadroRolagem = requestAnimationFrame(passo); else pararRolagem();
+    };
+    quadroRolagem = requestAnimationFrame(passo);
+  }
+
   document.addEventListener("click", e => {
     const a = e.target.closest('a[href^="#"]');
     if(!a) return;
@@ -38,13 +68,55 @@ const CONFIG = {
     const alvo = document.getElementById(a.getAttribute("href").slice(1));
     if(!alvo) return;
     e.preventDefault();
-    alvo.scrollIntoView({behavior:comportamento});
+    rolarAte(alvo);
     try{ history.replaceState(null, "", a.getAttribute("href")); }catch(_){}
   });
   document.addEventListener("click", e => { if(e.target.closest("#menu a")) fecharMenu(); });
 
+  /* ---------- Transição entre páginas ---------- */
+  // Ao clicar num link para outra página do site, o conteúdo sai com um fade curto e a
+  // página nova entra subindo (CSS). Se o link aponta para uma seção (index.html#solucoes),
+  // a página nova abre no topo e rola suavemente até a seção, em vez de pular direto.
+  const CHAVE_SECAO = "terrex-ir-para";
+  document.addEventListener("click", e => {
+    if(e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest("a[href]");
+    if(!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
+    const href = a.getAttribute("href");
+    if(!href || href.startsWith("#") || /^(mailto|tel|javascript):/i.test(href)) return;
+    let url;
+    try{ url = new URL(a.href, location.href); }catch(_){ return; }
+    if(url.protocol !== location.protocol || url.host !== location.host) return;
+    if(!/(\.html?|\/)$/i.test(url.pathname)) return;
+    e.preventDefault(); fecharMenu();
+    // link para a própria página: só rola, sem recarregar
+    if(url.pathname === location.pathname){
+      const alvo = url.hash && document.getElementById(decodeURIComponent(url.hash.slice(1)));
+      if(alvo){ rolarAte(alvo); try{ history.replaceState(null, "", url.hash); }catch(_){} }
+      else rolarAte(document.body);
+      return;
+    }
+    if(url.hash){
+      try{ sessionStorage.setItem(CHAVE_SECAO, decodeURIComponent(url.hash.slice(1))); url.hash = ""; }catch(_){}
+    }
+    if(menosMovimento){ location.href = url.href; return; }
+    document.body.classList.add("saindo");
+    setTimeout(() => { location.href = url.href; }, 300);
+  });
+  // Voltar pelo navegador pode restaurar a página como estava, ainda com o fade de saída
+  addEventListener("pageshow", e => { if(e.persisted) document.body.classList.remove("saindo"); });
+
   /* ---------- Entrada da página ---------- */
   requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add("carregado")));
+  let secaoPendente = null;
+  try{ secaoPendente = sessionStorage.getItem(CHAVE_SECAO); sessionStorage.removeItem(CHAVE_SECAO); }catch(_){}
+  if(secaoPendente){
+    const alvo = document.getElementById(secaoPendente);
+    if(alvo) setTimeout(() => {
+      rolarAte(alvo);
+      try{ history.replaceState(null, "", "#" + secaoPendente); }catch(_){}
+    }, menosMovimento ? 0 : 500);
+  }
 
   /* ---------- Revelação ao rolar (títulos e ilustrações) ---------- */
   const revela = new IntersectionObserver(entradas => entradas.forEach(en => {

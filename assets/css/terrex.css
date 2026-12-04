@@ -50,7 +50,9 @@
    2. BASE
    ========================================================================== */
 *,*::before,*::after{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:calc(var(--cabecalho) + 12px);-webkit-text-size-adjust:100%}
+/* A rolagem suave dos links é feita pelo terrex.js (duração proporcional à distância).
+   Aqui fica "auto" para não brigar com ela; o scroll-padding-top desconta o cabeçalho fixo. */
+html{scroll-behavior:auto;scroll-padding-top:calc(var(--cabecalho) + 12px);-webkit-text-size-adjust:100%;background:var(--linho)}
 body{margin:0;background:var(--linho);color:var(--texto);font-family:var(--fonte);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
 img,svg{max-width:100%;display:block}
 a{color:inherit}
@@ -1041,13 +1043,35 @@ body{font-family:var(--fonte)}
 }
 @keyframes fluxo-ps-v{to{background-position-y:14px}}
 
+/* ==========================================================================
+   TRANSIÇÃO ENTRE PÁGINAS
+   O cabeçalho fica parado; o conteúdo sai com um fade curto (classe .saindo,
+   posta pelo terrex.js) e o da página nova entra subindo.
+   ========================================================================== */
+@keyframes pagina-entra{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes pagina-sai{to{opacity:0;transform:translateY(-14px)}}
+main,.rodape{animation:pagina-entra .75s cubic-bezier(.2,.7,.2,1) backwards}
+.rodape{animation-delay:.12s}
+body.saindo main,body.saindo .rodape{animation:pagina-sai .3s cubic-bezier(.4,0,1,1) forwards}
+body.saindo .chat-botao,body.saindo .chat-convite{opacity:0;transition:opacity .25s ease}
+
+/* Entrada do topo das páginas de advogados e parceiros: os textos sobem em sequência */
+.esc-hero .miolo > div > *{opacity:0;transform:translateY(18px);transition:opacity .8s ease,transform 1s cubic-bezier(.2,.75,.2,1)}
+.carregado .esc-hero .miolo > div > *{opacity:1;transform:none}
+.esc-hero .miolo > div > :nth-child(1){transition-delay:.15s}
+.esc-hero .miolo > div > :nth-child(2){transition-delay:.25s}
+.esc-hero .miolo > div > :nth-child(3){transition-delay:.35s}
+.esc-hero .miolo > div > :nth-child(4){transition-delay:.5s}
+.esc-hero .miolo > div > :nth-child(5){transition-delay:.62s}
+.esc-hero .miolo > div > :nth-child(n+6){transition-delay:.72s}
+
 /* Movimento reduzido: tudo aparece no estado final */
 @media (prefers-reduced-motion: reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{transition:none !important;animation:none !important}
   .como-trilho{height:auto !important}
   .como-palco{position:static !important;height:auto !important;padding-top:clamp(72px,9vw,128px)}
-  [data-revela],.titulo-1 .l > span,.hero .anima-entrada{opacity:1 !important;transform:none !important}
+  [data-revela],.titulo-1 .l > span,.hero .anima-entrada,.esc-hero .miolo > div > *{opacity:1 !important;transform:none !important}
   .anima .ln,.iso-hero .ln{stroke-dashoffset:0 !important}
   .anima .fc,.iso-hero .fc,.iso-hero .predio{opacity:1 !important;transform:none !important}
   .iso-colunas .coluna{opacity:1 !important;transform:none !important}
