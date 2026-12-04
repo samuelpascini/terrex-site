@@ -1065,6 +1065,44 @@ body.saindo .chat-botao,body.saindo .chat-convite{opacity:0;transition:opacity .
 .esc-hero .miolo > div > :nth-child(5){transition-delay:.62s}
 .esc-hero .miolo > div > :nth-child(n+6){transition-delay:.72s}
 
+/* ==========================================================================
+   ABERTURA (só no index, primeira visita da sessão)
+   Cortina verde com o lote isométrico se desenhando e a marca subindo letra a
+   letra sobre uma linha de base champanhe; depois a cortina sobe e o topo entra.
+   ========================================================================== */
+.intro{display:none}
+html.play-intro .intro{
+  display:grid;place-items:center;position:fixed;inset:0;z-index:200;color:var(--linho);
+  background:radial-gradient(110% 90% at 50% 40%, var(--verde) 0%, var(--verde-escuro) 70%, color-mix(in srgb, var(--verde) 70%, black) 100%);
+  animation:intro-sai 1s cubic-bezier(.76,0,.24,1) 2.5s forwards;
+}
+html.play-intro.intro-pulada .intro{animation:intro-sai .55s cubic-bezier(.76,0,.24,1) forwards}
+/* fio champanhe na borda de baixo da cortina enquanto ela sobe */
+html.play-intro .intro::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--champanhe);transform:scaleX(0);transform-origin:50% 50%;animation:intro-fio .7s cubic-bezier(.6,0,.2,1) 2.1s forwards}
+html.play-intro.intro-pulada .intro::after{animation:none;transform:none}
+html.play-intro:not(.intro-fim) body{overflow:hidden}
+@keyframes intro-sai{to{transform:translateY(-100%);visibility:hidden}}
+@keyframes intro-fio{to{transform:none}}
+
+.intro-palco{display:grid;justify-items:center;gap:clamp(14px,2.2vh,22px);padding:24px}
+.intro-lote{width:clamp(110px,14vw,170px);height:auto;overflow:visible;margin-bottom:clamp(4px,1vh,10px)}
+.intro-lote path{stroke:var(--champanhe);stroke-width:1.3;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.il-borda,.il-grade{stroke-dasharray:1;stroke-dashoffset:1}
+.il-borda{animation:intro-traco .9s cubic-bezier(.6,0,.2,1) .1s forwards}
+.il-grade{stroke-opacity:.55;animation:intro-traco .7s cubic-bezier(.6,0,.2,1) .55s forwards}
+.il-grade--2{animation-delay:.7s}
+.il-aceso{fill:var(--champanhe);stroke:none;opacity:0;transform-box:fill-box;transform-origin:50% 50%;animation:intro-acende .7s ease 1.15s forwards}
+@keyframes intro-traco{to{stroke-dashoffset:0}}
+@keyframes intro-acende{0%{opacity:0;transform:scale(.6)}60%{opacity:1;transform:scale(1.06)}100%{opacity:.9;transform:none}}
+
+.intro-marca{display:flex;overflow:hidden;padding:0 0 .04em .28em;font-family:var(--fonte-titulo);font-weight:600;font-size:clamp(2.8rem,7vw,5.2rem);line-height:1;letter-spacing:.28em}
+.intro-marca span{display:block;transform:translateY(110%);animation:intro-sobe .8s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(.75s + var(--i) * .08s)}
+@keyframes intro-sobe{to{transform:none}}
+.intro-base{display:block;width:min(420px,72vw);height:1px;background:var(--champanhe);transform:scaleX(0);animation:intro-fio .7s cubic-bezier(.6,0,.2,1) .6s forwards}
+.intro-assinatura{font-size:clamp(.72rem,1.1vw,.82rem);font-weight:600;letter-spacing:.32em;text-transform:uppercase;color:color-mix(in srgb, var(--linho) 80%, transparent);opacity:0;animation:intro-assina .9s ease 1.45s forwards}
+@keyframes intro-assina{from{opacity:0;letter-spacing:.12em;transform:translateY(6px)}to{opacity:1;letter-spacing:.32em;transform:none}}
+@media print{.intro{display:none !important}}
+
 /* Movimento reduzido: tudo aparece no estado final */
 @media (prefers-reduced-motion: reduce){
   html{scroll-behavior:auto}

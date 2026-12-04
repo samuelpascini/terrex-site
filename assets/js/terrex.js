@@ -107,7 +107,26 @@ const CONFIG = {
   addEventListener("pageshow", e => { if(e.persisted) document.body.classList.remove("saindo"); });
 
   /* ---------- Entrada da página ---------- */
-  requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add("carregado")));
+  // Com a abertura em motion (só no index), o topo só começa a animar quando a cortina sobe
+  const html = document.documentElement, intro = $("#intro");
+  const marcarCarregado = () => requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add("carregado")));
+  if(intro && html.classList.contains("play-intro")){
+    let tempoTopo = setTimeout(marcarCarregado, 2650);
+    const pular = () => {
+      if(html.classList.contains("intro-pulada") || html.classList.contains("intro-fim")) return;
+      html.classList.add("intro-pulada");
+      clearTimeout(tempoTopo); tempoTopo = setTimeout(marcarCarregado, 200);
+    };
+    ["click", "keydown", "wheel", "touchstart"].forEach(ev => addEventListener(ev, pular, {once:true, passive:true}));
+    intro.addEventListener("animationend", e => {
+      if(e.target !== intro || e.animationName !== "intro-sai") return;
+      html.classList.add("intro-fim"); intro.remove();
+      ["click", "keydown", "wheel", "touchstart"].forEach(ev => removeEventListener(ev, pular));
+    });
+  } else {
+    if(intro) intro.remove();
+    marcarCarregado();
+  }
   let secaoPendente = null;
   try{ secaoPendente = sessionStorage.getItem(CHAVE_SECAO); sessionStorage.removeItem(CHAVE_SECAO); }catch(_){}
   if(secaoPendente){

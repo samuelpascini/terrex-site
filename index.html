@@ -8,8 +8,36 @@
 <link rel="preload" href="assets/fonts/cormorant-garamond.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/terrex.css">
+<script>
+/* Abertura em motion: só na primeira visita da sessão, sem link direto para uma seção
+   e sem "reduzir movimento" ligado. Roda antes de pintar a página para não piscar. */
+(function(){
+  try{
+    var vista = sessionStorage.getItem("terrex-intro-vista") || sessionStorage.getItem("terrex-ir-para");
+    if(!vista && !location.hash && !matchMedia("(prefers-reduced-motion: reduce)").matches){
+      document.documentElement.classList.add("play-intro");
+      sessionStorage.setItem("terrex-intro-vista", "1");
+    }
+  }catch(e){}
+})();
+</script>
 </head>
 <body>
+<!-- ABERTURA · cortina verde: o lote isométrico se desenha, as letras sobem sobre a linha de base,
+     a assinatura aparece e a cortina sobe revelando o topo. Clique ou tecla pula. -->
+<div class="intro" id="intro" aria-hidden="true">
+  <div class="intro-palco">
+    <svg class="intro-lote" viewBox="-70 -42 140 84" fill="none">
+      <path class="il-borda" pathLength="1" d="M0 -36 L62 0 L0 36 L-62 0 Z"/>
+      <path class="il-grade" pathLength="1" d="M-20.7 -24 L41.3 12 M20.7 -24 L-41.3 12"/>
+      <path class="il-grade il-grade--2" pathLength="1" d="M-41.3 -12 L20.7 24 M41.3 -12 L-20.7 24"/>
+      <path class="il-aceso" d="M0 -12 L20.7 0 L0 12 L-20.7 0 Z"/>
+    </svg>
+    <div class="intro-marca" aria-label="TERREX"><span style="--i:0">T</span><span style="--i:1">E</span><span style="--i:2">R</span><span style="--i:3">R</span><span style="--i:4">E</span><span style="--i:5">X</span></div>
+    <i class="intro-base"></i>
+    <p class="intro-assinatura">Boutique de soluções imobiliárias</p>
+  </div>
+</div>
 <a class="so-leitor" href="#conteudo">Pular para o conteúdo</a>
 <header class="cabecalho">
   <div class="miolo">
